@@ -1,7 +1,27 @@
 # asaf-website
 
-Static website served with GitHub Pages from the `main` branch.
+אתר להזמנת ציורים מאסף. האתר מוגש ב-GitHub Pages מענף `main`.
 
-Live site: https://gidonleh.github.io/asaf-website/
+אתר חי: https://gidonleh.github.io/asaf-website/
 
-Edit `index.html` and `style.css`, then push to `main`; the site updates within a minute or two.
+## קבצים
+
+- `index.html`: מבנה הדף
+- `style.css`: העיצוב
+- `script.js`: רשימת הרעיונות המוכנים לציור (`SUBJECTS`), הגלריה וטופס ההזמנה
+- `gallery.js`: רשימת הציורים בגלריה
+- `images/asaf.jpg`: התמונה של אסף בדף הנחיתה (עד שתועלה, מוצג סמל במקומה)
+- `images/gallery/`: תמונות הציורים
+
+## הוספת ציור לגלריה
+
+1. שמים את התמונה ב-`images/gallery/`, למשל `2026-12-20-trex.jpg`.
+2. מוסיפים שורה בראש הרשימה ב-`gallery.js`:
+   `{ file: "2026-12-20-trex.jpg", title: "טירנוזאורוס רקס", date: "2026-12-20" },`
+3. דוחפים ל-`main`. האתר מתעדכן תוך דקה-שתיים.
+
+## הזמנות
+
+הטופס שולח כל הזמנה למייל דרך FormSubmit.co (הכתובת מוגדרת ב-`FORM_ENDPOINT` בראש `script.js`).
+בהזמנה הראשונה FormSubmit שולח מייל אישור, וצריך ללחוץ על הקישור שבו. אחרי האישור אפשר
+להחליף את כתובת המייל בקוד המוסתר ש-FormSubmit נותן.

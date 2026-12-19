@@ -1,15 +1,137 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Asaf</title>
+  <title>אסף מצייר בשבילך!</title>
+  <meta name="description" content="מזמינים ציור מאסף: בוחרים מה לצייר, מספרים מה רוצים, ואסף מצייר במיוחד בשבילכם.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖍️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header class="hero">
+    <div class="hero-inner">
+      <figure class="hero-photo" id="hero-photo">
+        <!-- Replace images/asaf.jpg with a photo of Asaf holding a drawing -->
+        <img src="images/asaf.jpg" alt="אסף מחזיק ציור שלו"
+             onerror="this.closest('figure').classList.add('no-photo'); this.remove();">
+        <span class="hero-photo-placeholder" aria-hidden="true">🧒🖼️</span>
+      </figure>
+      <div class="hero-text">
+        <h1>אסף מצייר בשבילך!</h1>
+        <p class="lead">רוצים ציור? מספרים לי מה לצייר, ואני מצייר אותו <strong>במיוחד בשבילכם</strong>, מאפס.</p>
+        <a class="btn btn-big" href="#order">אני רוצה ציור ✏️</a>
+        <a class="btn btn-big btn-light" href="#gallery">לציורים שלי 🖼️</a>
+      </div>
+    </div>
+  </header>
+
   <main>
-    <h1>Asaf</h1>
-    <p>Website coming soon.</p>
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title">איך זה עובד?</h2>
+      <ol class="steps">
+        <li><span class="step-icon" aria-hidden="true">👆</span><b>בוחרים</b> מה לצייר, או כותבים רעיון משלכם</li>
+        <li><span class="step-icon" aria-hidden="true">💬</span><b>מספרים</b> איך זה צריך להיראות</li>
+        <li><span class="step-icon" aria-hidden="true">🖍️</span><b>אסף מצייר</b> ציור חדש, רק בשבילכם</li>
+        <li><span class="step-icon" aria-hidden="true">🎁</span><b>מקבלים</b> את הציור. תרומה: כמה שבא לכם</li>
+      </ol>
+    </section>
+
+    <section class="gallery" id="gallery" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">הגלריה של אסף 🖼️</h2>
+      <p class="gallery-note">כמה מהציורים שאסף כבר צייר. כל ציור שמזמינים מצויר מחדש, במיוחד בשבילכם.</p>
+      <div class="gallery-grid" id="gallery-grid"></div>
+      <p class="gallery-empty" id="gallery-empty" hidden>הציורים הראשונים יעלו לכאן בקרוב! 🎨</p>
+    </section>
+
+    <dialog class="lightbox" id="lightbox" aria-label="ציור בגדול">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="סגירה">✕</button>
+      <img id="lightbox-img" alt="">
+      <p id="lightbox-caption"></p>
+    </dialog>
+
+    <section class="order" id="order" aria-labelledby="order-title">
+      <h2 id="order-title">הזמנת ציור</h2>
+
+      <form id="order-form" novalidate>
+        <fieldset>
+          <legend>1. מה לצייר? <small>(אפשר לבחור כמה)</small></legend>
+          <div class="chips" id="subjects"></div>
+          <p class="field-error" id="subjects-error" hidden>בחרו לפחות דבר אחד, או כתבו רעיון משלכם למטה.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. ספרו לאסף מה בדיוק אתם רוצים</legend>
+          <label for="description">מה קורה בציור? צבעים, רקע, מה הדמויות עושות...</label>
+          <textarea id="description" name="תיאור" rows="5"
+            placeholder="למשל: טירנוזאורוס ירוק שאוכל גלידה על חוף הים, עם שמש גדולה"></textarea>
+        </fieldset>
+
+        <fieldset>
+          <legend>3. איך הציור ייראה?</legend>
+          <div class="toggle-group" role="radiogroup" aria-label="צבעוני או שחור-לבן">
+            <label class="toggle"><input type="radio" name="צבע" value="צבעוני" checked><span>🌈 צבעוני</span></label>
+            <label class="toggle"><input type="radio" name="צבע" value="שחור-לבן"><span>✏️ שחור-לבן</span></label>
+            <label class="toggle"><input type="radio" name="צבע" value="שאסף יחליט"><span>🎲 שאסף יחליט</span></label>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="due">עד מתי צריך? <small>(לא חובה)</small></label>
+              <input type="date" id="due" name="עד מתי">
+            </div>
+            <div class="field">
+              <label for="dedication">הקדשה על הציור <small>(לא חובה)</small></label>
+              <input type="text" id="dedication" name="הקדשה" maxlength="80" placeholder="למשל: לסבתא רותי באהבה">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>4. מי מזמין?</legend>
+          <div class="row">
+            <div class="field">
+              <label for="name">השם שלכם</label>
+              <input type="text" id="name" name="שם" autocomplete="name" required>
+              <p class="field-error" id="name-error" hidden>איך קוראים לכם?</p>
+            </div>
+            <div class="field">
+              <label for="contact">טלפון או מייל, כדי שנוכל לחזור אליכם</label>
+              <input type="text" id="contact" name="יצירת קשר" autocomplete="email" dir="ltr" required>
+              <p class="field-error" id="contact-error" hidden>צריך טלפון או מייל כדי לתאם את קבלת הציור.</p>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Spam trap: real people never see or fill this -->
+        <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <button type="submit" class="btn btn-big" id="submit-btn">שולחים לאסף! 🚀</button>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="thanks" id="thanks" hidden tabindex="-1">
+        <p class="thanks-emoji" aria-hidden="true">🎉</p>
+        <h3>ההזמנה נשלחה!</h3>
+        <p>תודה! אסף קיבל את הבקשה ויחזור אליכם כשהציור יהיה מוכן.</p>
+        <button type="button" class="btn" id="again-btn">להזמין עוד ציור</button>
+      </div>
+    </section>
+
+    <section class="donate" aria-labelledby="donate-title">
+      <h2 id="donate-title">כמה זה עולה? 💛</h2>
+      <p>כמה שבא לכם! כל ציור הוא בתמורה לתרומה לפי הלב, ומתאמים אותה כשמקבלים את הציור.</p>
+    </section>
   </main>
+
+  <footer>
+    <p>כל ציור מצויר ביד, במיוחד בשבילכם 🖍️</p>
+  </footer>
+
+  <script src="gallery.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
