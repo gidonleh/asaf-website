@@ -277,6 +277,7 @@ body { overflow-x: hidden; }
 #submit-btn { display: block; margin: 1rem auto 0; }
 .form-status { text-align: center; margin: 0.8rem 0 0; min-height: 1.6em; }
 .form-status.error { color: #c2182b; font-weight: bold; }
+.form-status .btn { margin-top: 0.6rem; font-size: 1.05rem; }
 
 /* Thank-you */
 .thanks { text-align: center; padding: 1rem 0; }

@@ -1,7 +1,11 @@
-// Where orders are sent (FormSubmit.co). After the first order arrives, FormSubmit
-// emails an activation link; once activated you can replace the address below
-// with the random string FormSubmit gives you, so the email is not visible in the code.
-const FORM_ENDPOINT = "https://formsubmit.co/ajax/chemgadi@gmail.com";
+// Where orders are sent.
+// Preferred: Web3Forms (https://web3forms.com). Paste the free access key below.
+// While the key is empty, orders go through FormSubmit.co instead.
+const ORDER_EMAIL = "chemgadi@gmail.com";
+const WEB3FORMS_KEY = "";
+const FORM_ENDPOINT = WEB3FORMS_KEY
+  ? "https://api.web3forms.com/submit"
+  : `https://formsubmit.co/ajax/${ORDER_EMAIL}`;
 
 // Ready-made ideas. Add or remove lines freely: [emoji, name]
 const SUBJECTS = [
@@ -166,15 +170,28 @@ form.addEventListener("submit", async (event) => {
   };
   if (/\S+@\S+\.\S+/.test(data.contact)) payload["_replyto"] = data.contact;
 
+  // Web3Forms wants its key and plain field names; FormSubmit uses _subject etc.
+  let body = payload;
+  if (WEB3FORMS_KEY) {
+    body = { access_key: WEB3FORMS_KEY, subject: payload._subject, from_name: "האתר של אסף", botcheck: payload._honey };
+    for (const [k, v] of Object.entries(payload)) if (!k.startsWith("_")) body[k] = v;
+    if (payload._replyto) body.replyto = payload._replyto;
+  }
+
   submitBtn.disabled = true;
   statusEl.className = "form-status";
   statusEl.textContent = "שולחים...";
+
+  // Never leave the visitor waiting forever
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
 
   try {
     const res = await fetch(FORM_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(body),
+      signal: controller.signal,
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok || json.success === "false" || json.success === false) {
@@ -185,13 +202,30 @@ form.addEventListener("submit", async (event) => {
     thanksEl.focus();
     thanksEl.scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (err) {
-    statusEl.className = "form-status error";
-    statusEl.textContent = "אופס, משהו לא עבד. נסו שוב עוד רגע.";
     console.error("Order failed:", err);
+    showMailFallback(payload);
   } finally {
+    clearTimeout(timer);
     submitBtn.disabled = false;
   }
 });
+
+// Backup: open the visitor's mail app with the whole order already written
+function showMailFallback(payload) {
+  const lines = Object.entries(payload)
+    .filter(([k]) => !k.startsWith("_"))
+    .map(([k, v]) => `${k}: ${v}`);
+  const href = `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent(payload._subject)}` +
+    `&body=${encodeURIComponent(lines.join("\n"))}`;
+  statusEl.className = "form-status error";
+  statusEl.innerHTML = "";
+  statusEl.append("אופס, השליחה לא עבדה. ");
+  const a = document.createElement("a");
+  a.href = href;
+  a.className = "btn";
+  a.textContent = "📧 לשלוח את ההזמנה במייל";
+  statusEl.append(document.createElement("br"), a);
+}
 
 document.getElementById("again-btn").addEventListener("click", () => {
   form.reset();
