@@ -1,0 +1,94 @@
+body.admin { background-color: #f6f3fb; }
+
+/* ---------- Login ---------- */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
+.login-card {
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 2rem 1.75rem;
+  width: min(360px, 100%);
+  text-align: center;
+}
+.login-icon { font-size: 2.6rem; margin: 0; }
+.login-card h1 { font-size: 1.6rem; }
+.login-card label { text-align: right; }
+.login-card input { text-align: center; font-size: 1.4rem; letter-spacing: 0.3em; margin-bottom: 1rem; }
+.login-error { color: #c2182b; min-height: 1.5em; margin: 0.6rem 0 0; }
+.back-link { color: var(--muted); font-size: 0.9rem; }
+
+/* ---------- Dashboard ---------- */
+.dash { max-width: 1100px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+.dash-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.dash-head h1 { font-size: 1.7rem; margin: 0; }
+.dash-actions { display: flex; gap: 0.5rem; }
+.btn-small { font-size: 0.95rem; padding: 0.45em 1.1em; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.25rem 0 0.75rem; }
+.filter {
+  font: inherit;
+  border: 2px solid transparent;
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.35em 0.9em;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(43, 33, 64, 0.1);
+}
+.filter .count { display: inline-block; min-width: 1.6em; margin-inline-start: 0.35em; padding: 0 0.4em; border-radius: 999px; background: #eee8f7; font-size: 0.85em; }
+.filter[aria-selected="true"] { border-color: var(--ink); background: var(--yellow); }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1rem; }
+.toolbar input[type="search"] { flex: 1 1 240px; width: auto; font: inherit; background: #fff; border: 2px solid #d8d0e8; border-radius: 12px; padding: 0.5em 0.8em; }
+.sort { display: flex; align-items: center; gap: 0.4rem; margin: 0; }
+select { font: inherit; border: 2px solid #d8d0e8; border-radius: 10px; padding: 0.35em 0.5em; background: #fff; color: var(--ink); }
+
+.dash-status { min-height: 1.4em; color: var(--muted); margin: 0 0 0.5rem; }
+.dash-status.error { color: #c2182b; font-weight: bold; }
+
+.orders { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+.empty { text-align: center; color: var(--muted); padding: 2rem; background: #fff; border-radius: var(--radius); }
+
+/* ---------- Order card ---------- */
+.order-card {
+  --st: #8338ec;
+  background: #fff;
+  border-radius: 16px;
+  border-top: 6px solid var(--st);
+  box-shadow: 0 3px 10px rgba(43, 33, 64, 0.1);
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.order-card[data-status="חדש"]           { --st: #3a86ff; }
+.order-card[data-status="בציור"]          { --st: #ff9f1c; }
+.order-card[data-status="ממתין לשליחה"]   { --st: #8338ec; }
+.order-card[data-status="נשלח"]           { --st: #3ec300; }
+.order-card[data-status="בוטל"]           { --st: #9a94a8; opacity: 0.75; }
+.order-card.overdue { box-shadow: 0 0 0 3px #ff5a5f, 0 3px 10px rgba(43, 33, 64, 0.1); }
+
+.oc-top { display: flex; align-items: baseline; gap: 0.5rem; }
+.oc-status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--st); flex: none; align-self: center; }
+.oc-name { font-size: 1.2rem; margin: 0; flex: 1; }
+.oc-date { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+.oc-subjects { margin: 0; font-weight: bold; color: var(--purple); }
+.oc-desc { margin: 0; white-space: pre-wrap; }
+.oc-desc:empty, .oc-subjects:empty { display: none; }
+
+.oc-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem 1rem; margin: 0; font-size: 0.92rem; }
+.oc-meta dt { color: var(--muted); font-size: 0.8rem; }
+.oc-meta dd { margin: 0; word-break: break-word; }
+.oc-meta a { color: var(--blue); }
+.overdue .oc-due { color: #c2182b; font-weight: bold; }
+
+.oc-edit { display: grid; gap: 0.5rem; background: #faf8fe; border-radius: 12px; padding: 0.7rem; }
+.oc-edit label { display: grid; gap: 0.2rem; font-size: 0.85rem; color: var(--muted); margin: 0; }
+.oc-edit input, .oc-edit textarea, .oc-edit select { font-size: 1rem; color: var(--ink); background: #fff; border-width: 2px; border-radius: 10px; padding: 0.4em 0.6em; }
+
+.oc-foot { display: flex; align-items: center; gap: 0.6rem; }
+.oc-saved { color: var(--green); font-size: 0.9rem; flex: 1; }
+.oc-saved.error { color: #c2182b; }
+.oc-delete { font: inherit; font-size: 0.85rem; background: none; border: 0; color: var(--muted); cursor: pointer; }
+.oc-delete:hover { color: #c2182b; }
+.order-card.dirty .oc-save { background: var(--red); box-shadow: 0 5px 0 #b8383c; }

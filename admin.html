@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ניהול הזמנות</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗂️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+  <!-- Login -->
+  <section class="login" id="login">
+    <form id="login-form" class="login-card">
+      <p class="login-icon" aria-hidden="true">🔒</p>
+      <h1>ניהול הזמנות</h1>
+      <label for="code">קוד כניסה</label>
+      <input type="password" id="code" inputmode="numeric" autocomplete="current-password" required>
+      <button type="submit" class="btn" id="login-btn">כניסה</button>
+      <p class="login-error" id="login-error" role="alert"></p>
+      <a href="./" class="back-link">חזרה לאתר</a>
+    </form>
+  </section>
+
+  <!-- Dashboard -->
+  <div class="dash" id="dash" hidden>
+    <header class="dash-head">
+      <h1>🗂️ ההזמנות של אסף</h1>
+      <div class="dash-actions">
+        <button type="button" class="btn btn-small btn-light" id="refresh-btn">🔄 רענון</button>
+        <button type="button" class="btn btn-small btn-light" id="logout-btn">יציאה</button>
+      </div>
+    </header>
+
+    <div class="filters" id="filters" role="tablist" aria-label="סינון לפי סטטוס"></div>
+
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="🔍 חיפוש: שם, ציור, טלפון...">
+      <label class="sort">
+        <span>מיון:</span>
+        <select id="sort">
+          <option value="new">החדשות קודם</option>
+          <option value="old">הישנות קודם</option>
+          <option value="due">לפי תאריך יעד</option>
+          <option value="updated">עודכנו לאחרונה</option>
+        </select>
+      </label>
+    </div>
+
+    <p class="dash-status" id="dash-status" role="status" aria-live="polite"></p>
+    <div class="orders" id="orders"></div>
+    <p class="empty" id="empty" hidden>אין הזמנות להצגה כאן.</p>
+  </div>
+
+  <template id="order-tpl">
+    <article class="order-card">
+      <div class="oc-top">
+        <span class="oc-status-dot"></span>
+        <h2 class="oc-name"></h2>
+        <span class="oc-date"></span>
+      </div>
+      <p class="oc-subjects"></p>
+      <p class="oc-desc"></p>
+      <dl class="oc-meta">
+        <div><dt>יצירת קשר</dt><dd class="oc-contact"></dd></div>
+        <div><dt>צבע</dt><dd class="oc-color"></dd></div>
+        <div><dt>עד מתי</dt><dd class="oc-due"></dd></div>
+        <div><dt>הקדשה</dt><dd class="oc-dedication"></dd></div>
+      </dl>
+      <div class="oc-edit">
+        <label>סטטוס <select class="oc-status"></select></label>
+        <label>מה התקבל בתמורה <input type="text" class="oc-payment" placeholder="למשל: 20 ₪, עוגה, חיבוק"></label>
+        <label class="oc-notes-wrap">הערות <textarea class="oc-notes" rows="2"></textarea></label>
+      </div>
+      <div class="oc-foot">
+        <button type="button" class="btn btn-small oc-save">שמירה</button>
+        <span class="oc-saved" aria-live="polite"></span>
+        <button type="button" class="oc-delete" title="מחיקת ההזמנה">🗑️ מחיקה</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

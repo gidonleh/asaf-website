@@ -1,12 +1,3 @@
-// Where orders are sent.
-// Preferred: Web3Forms (https://web3forms.com). Paste the free access key below.
-// While the key is empty, orders go through FormSubmit.co instead.
-const ORDER_EMAIL = "chemgadi@gmail.com";
-const WEB3FORMS_KEY = "";
-const FORM_ENDPOINT = WEB3FORMS_KEY
-  ? "https://api.web3forms.com/submit"
-  : `https://formsubmit.co/ajax/${ORDER_EMAIL}`;
-
 // Ready-made ideas. Add or remove lines freely: [emoji, name]
 const SUBJECTS = [
   { group: "דינוזאורים", items: [
@@ -152,80 +143,37 @@ form.addEventListener("submit", async (event) => {
   const data = validate();
   if (!data) return;
 
-  const color = form.querySelector('input[name="צבע"]:checked').value;
   const due = form.querySelector("#due").value;
-  const dedication = form.querySelector("#dedication").value.trim();
-
-  const payload = {
-    "_subject": `ציור חדש בשביל ${data.name}: ${data.chosen.join(", ") || "רעיון משלו"}`,
-    "_template": "table",
-    "_honey": form._honey.value,
-    "מה לצייר": data.chosen.join(", ") || "(לא נבחר, ראו תיאור)",
-    "תיאור": data.description || "(אין)",
-    "צבע": color,
-    "עד מתי": due ? due.split("-").reverse().join("/") : "לא דחוף",
-    "הקדשה": dedication || "(אין)",
-    "שם": data.name,
-    "יצירת קשר": data.contact,
+  const order = {
+    subjects: data.chosen.join(", "),
+    description: data.description,
+    color: form.querySelector('input[name="צבע"]:checked').value,
+    due: due ? due.split("-").reverse().join("/") : "",
+    dedication: form.querySelector("#dedication").value.trim(),
+    name: data.name,
+    contact: data.contact,
+    honey: form._honey.value,
   };
-  if (/\S+@\S+\.\S+/.test(data.contact)) payload["_replyto"] = data.contact;
-
-  // Web3Forms wants its key and plain field names; FormSubmit uses _subject etc.
-  let body = payload;
-  if (WEB3FORMS_KEY) {
-    body = { access_key: WEB3FORMS_KEY, subject: payload._subject, from_name: "האתר של אסף", botcheck: payload._honey };
-    for (const [k, v] of Object.entries(payload)) if (!k.startsWith("_")) body[k] = v;
-    if (payload._replyto) body.replyto = payload._replyto;
-  }
 
   submitBtn.disabled = true;
   statusEl.className = "form-status";
   statusEl.textContent = "שולחים...";
 
-  // Never leave the visitor waiting forever
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20000);
-
   try {
-    const res = await fetch(FORM_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok || json.success === "false" || json.success === false) {
-      throw new Error(json.message || res.statusText);
-    }
+    const result = await callApi({ action: "create", order });
+    if (!result.ok) throw new Error(result.error || "failed");
     form.hidden = true;
     thanksEl.hidden = false;
     thanksEl.focus();
     thanksEl.scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (err) {
     console.error("Order failed:", err);
-    showMailFallback(payload);
+    statusEl.className = "form-status error";
+    statusEl.textContent = "אופס, השליחה לא עבדה. נסו שוב עוד רגע.";
   } finally {
-    clearTimeout(timer);
     submitBtn.disabled = false;
   }
 });
-
-// Backup: open the visitor's mail app with the whole order already written
-function showMailFallback(payload) {
-  const lines = Object.entries(payload)
-    .filter(([k]) => !k.startsWith("_"))
-    .map(([k, v]) => `${k}: ${v}`);
-  const href = `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent(payload._subject)}` +
-    `&body=${encodeURIComponent(lines.join("\n"))}`;
-  statusEl.className = "form-status error";
-  statusEl.innerHTML = "";
-  statusEl.append("אופס, השליחה לא עבדה. ");
-  const a = document.createElement("a");
-  a.href = href;
-  a.className = "btn";
-  a.textContent = "📧 לשלוח את ההזמנה במייל";
-  statusEl.append(document.createElement("br"), a);
-}
 
 document.getElementById("again-btn").addEventListener("click", () => {
   form.reset();
