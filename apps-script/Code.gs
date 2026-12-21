@@ -1,11 +1,9 @@
-/**
- * Asaf's drawing orders: storage and admin API.
- * Paste into a new project at script.google.com (or a Sheet's Extensions > Apps Script),
- * then Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
- * Put the web-app URL in API_URL in config.js.
- *
- * >>> Type the admin code between the quotes on the next line <<<
- */
+// Asaf's drawing orders: storage and admin API.
+// Paste into a new project at script.google.com (or a Sheet's Extensions > Apps Script),
+// then Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
+// Put the web-app URL in API_URL in config.js.
+//
+// >>> Type the admin code between the quotes on the next line <<<
 const ADMIN_CODE = "";
 
 // Emails for new orders go to the Google account that owns this script.
@@ -186,3 +184,5 @@ function deleteOrder(id) {
   sheet().deleteRow(row);
   return { ok: true };
 }
+
+// ===== END OF FILE: this must be the last line =====
