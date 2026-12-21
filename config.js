@@ -1,5 +1,5 @@
 // The Google Apps Script web-app URL that stores orders (see apps-script/Code.gs).
-const API_URL = "";
+const API_URL = "https://script.google.com/macros/s/AKfycbw5u-Rtj-LFNAZdEm3vNU3JW1fs7JTqZt3hKRULjuz1WkE-nnVH7y2bR0T4xROpUn3s/exec";
 
 // Sends one request to the orders script. Plain-text body avoids a CORS preflight,
 // which Apps Script web apps do not answer.
