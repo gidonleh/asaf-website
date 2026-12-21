@@ -6,6 +6,8 @@
  * The admin code lives only here (this script is private to your Google account).
  */
 const ADMIN_CODE = "PUT-ADMIN-CODE-HERE";
+const NOTIFY_EMAIL = "PUT-EMAIL-HERE";   // gets an email for every new order ("" = no emails)
+const SITE_ADMIN_URL = "https://gidonleh.github.io/asaf-website/admin.html";
 
 const SHEET_NAME = "הזמנות";
 const HEADERS = ["id", "נוצר", "שם", "יצירת קשר", "מה לצייר", "תיאור", "צבע", "עד מתי",
@@ -86,7 +88,34 @@ function createOrder(o) {
     id, now, clean(o.name, 80), clean(o.contact, 80), clean(o.subjects, 400), clean(o.description, 2000),
     clean(o.color, 40), clean(o.due, 20), clean(o.dedication, 120), "'" + STATUSES[0], "", "", now,
   ]);
+  notify(o);
   return { ok: true, id: id };
+}
+
+// Email for each new order. A failure here never loses the order: it is already saved.
+function notify(o) {
+  if (!NOTIFY_EMAIL || NOTIFY_EMAIL.indexOf("@") < 0) return;
+  const t = (v, max) => String(v == null ? "" : v).slice(0, max || 500);
+  const lines = [
+    ["מה לצייר", t(o.subjects, 400) || "(לא נבחר)"],
+    ["תיאור", t(o.description, 2000) || "(אין)"],
+    ["צבע", t(o.color, 40)],
+    ["עד מתי", t(o.due, 20) || "לא דחוף"],
+    ["הקדשה", t(o.dedication, 120) || "(אין)"],
+    ["שם", t(o.name, 80)],
+    ["יצירת קשר", t(o.contact, 80)],
+  ];
+  const body = lines.map(l => l[0] + ": " + l[1]).join("\n") + "\n\nמסך הניהול: " + SITE_ADMIN_URL;
+  try {
+    MailApp.sendEmail({
+      to: NOTIFY_EMAIL,
+      subject: "🖍️ הזמנת ציור חדשה מ" + t(o.name, 80) + ": " + (t(o.subjects, 100) || "רעיון משלו"),
+      body: body,
+      name: "האתר של אסף",
+    });
+  } catch (err) {
+    console.error("notify failed: " + err);
+  }
 }
 
 function listOrders() {
