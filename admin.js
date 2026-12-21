@@ -20,6 +20,7 @@ function setDashStatus(text, isError) {
 function errorText(err) {
   if (err === "bad_code") return "קוד שגוי.";
   if (err === "locked") return "יותר מדי ניסיונות. נסו שוב בעוד רבע שעה.";
+  if (err === "not_configured") return "לא הוגדר קוד כניסה בסקריפט של גוגל.";
   return "אין חיבור לשרת ההזמנות. נסו שוב.";
 }
 

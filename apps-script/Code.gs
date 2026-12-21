@@ -1,12 +1,16 @@
 /**
  * Asaf's drawing orders: storage and admin API.
- * Paste into a Google Sheet's Extensions > Apps Script, then Deploy > New deployment > Web app
- * (Execute as: Me, Who has access: Anyone). Put the web-app URL in API_URL in config.js.
+ * Paste into a new project at script.google.com (or a Sheet's Extensions > Apps Script),
+ * then Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
+ * Put the web-app URL in API_URL in config.js.
  *
- * The admin code lives only here (this script is private to your Google account).
+ * >>> Type the admin code between the quotes on the next line <<<
  */
-const ADMIN_CODE = "PUT-ADMIN-CODE-HERE";
-const NOTIFY_EMAIL = "PUT-EMAIL-HERE";   // gets an email for every new order ("" = no emails)
+const ADMIN_CODE = "";
+
+// Emails for new orders go to the Google account that owns this script.
+// To use another address, put it between the quotes. "none" turns emails off.
+const NOTIFY_EMAIL = "";
 const SITE_ADMIN_URL = "https://gidonleh.github.io/asaf-website/admin.html";
 
 const SHEET_NAME = "הזמנות";
@@ -49,8 +53,29 @@ function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
+// Works both inside a Sheet and as a standalone script: a standalone script
+// creates its own spreadsheet ("הזמנות אסף" in your Drive) on first use.
+function spreadsheet() {
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty("SHEET_ID");
+  if (id) return SpreadsheetApp.openById(id);
+  const ss = SpreadsheetApp.create("הזמנות אסף");
+  props.setProperty("SHEET_ID", ss.getId());
+  return ss;
+}
+
+// Run this once from the editor (▶ Run) to approve permissions and create the spreadsheet.
+function setup() {
+  const ss = spreadsheet();
+  sheet();
+  console.log("Orders spreadsheet: " + ss.getUrl());
+  console.log("Emails go to: " + (notifyAddress() || "(off)"));
+}
+
 function sheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = spreadsheet();
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);
@@ -62,6 +87,7 @@ function sheet() {
 }
 
 function withAdmin(code, fn) {
+  if (String(ADMIN_CODE).trim().length < 4) return { ok: false, error: "not_configured" };
   const cache = CacheService.getScriptCache();
   const fails = Number(cache.get("fails") || 0);
   if (fails >= MAX_FAILS) return { ok: false, error: "locked" };
@@ -93,8 +119,15 @@ function createOrder(o) {
 }
 
 // Email for each new order. A failure here never loses the order: it is already saved.
+function notifyAddress() {
+  if (NOTIFY_EMAIL === "none") return "";
+  if (NOTIFY_EMAIL.indexOf("@") > 0) return NOTIFY_EMAIL;
+  return Session.getEffectiveUser().getEmail();
+}
+
 function notify(o) {
-  if (!NOTIFY_EMAIL || NOTIFY_EMAIL.indexOf("@") < 0) return;
+  const to = notifyAddress();
+  if (!to) return;
   const t = (v, max) => String(v == null ? "" : v).slice(0, max || 500);
   const lines = [
     ["מה לצייר", t(o.subjects, 400) || "(לא נבחר)"],
@@ -108,7 +141,7 @@ function notify(o) {
   const body = lines.map(l => l[0] + ": " + l[1]).join("\n") + "\n\nמסך הניהול: " + SITE_ADMIN_URL;
   try {
     MailApp.sendEmail({
-      to: NOTIFY_EMAIL,
+      to: to,
       subject: "🖍️ הזמנת ציור חדשה מ" + t(o.name, 80) + ": " + (t(o.subjects, 100) || "רעיון משלו"),
       body: body,
       name: "האתר של אסף",
